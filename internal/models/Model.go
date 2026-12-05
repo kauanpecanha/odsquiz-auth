@@ -16,7 +16,6 @@ type User struct {
 	CEP              string     `json:"cep"`
 	City             string     `gorm:"type:varchar(255)" json:"city"`
 	State            string     `gorm:"type:varchar(2)" json:"state"`
-	Points           int        `gorm:"default:0" json:"points"`
 	Role             string     `gorm:"type:varchar(16);not null;default:user" json:"role"`
 	SuspendedAt      *time.Time `json:"suspended_at"`
 	SuspensionReason *string    `gorm:"type:varchar(500)" json:"suspension_reason"`
@@ -32,7 +31,6 @@ type UserResponse struct {
 	CEP       string    `json:"cep"`
 	City      string    `json:"city"`
 	State     string    `json:"state"`
-	Points    int       `json:"points"`
 	Role      string    `json:"role"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
@@ -46,7 +44,6 @@ func NewUserResponse(one *User) UserResponse {
 		CEP:       one.CEP,
 		City:      one.City,
 		State:     one.State,
-		Points:    one.Points,
 		Role:      one.Role,
 		CreatedAt: one.CreatedAt,
 		UpdatedAt: one.UpdatedAt,
