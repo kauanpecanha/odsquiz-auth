@@ -77,7 +77,17 @@ Signup accepts only `name`, `email`, `password`, `cep`, `city`, `state`, and
 `terms_version`; every new account gets the `user` role. `terms_version` is the
 version of the terms of use and privacy policy the user accepted; without it,
 signup answers `400 {"code":"terms_not_accepted"}`. The service stores it with
-the acceptance time. User responses include `role` (`user` or `admin`). A suspended account receives
+the acceptance time.
+
+Signup and profile updates validate each field and answer `400` with a field
+code: `invalid_name` (letters joined by spaces, hyphens, apostrophes or periods;
+2 to 100 characters), `invalid_email`, `invalid_password` (8 to 72 bytes; login
+does not check it), `invalid_state`, `invalid_city` (a municipality of the state
+in the IBGE list, stored with its official name), `invalid_cep` (8 digits, not
+all equal) and `cep_state_mismatch` (the CEP's first digit, its postal zone,
+does not cover the state). Emails are stored and looked up in lowercase. The
+municipality list lives in `internal/places/municipalities.json`, taken from the
+IBGE localities API. User responses include `role` (`user` or `admin`). A suspended account receives
 `403 {"code":"account_suspended"}` from login and from both `/api/auth/me`
 routes. Roles and suspensions are read from the database on each request; the
 JWT does not carry them.

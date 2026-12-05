@@ -21,6 +21,13 @@ const (
 	CodeEmailAlreadyExists Code = "email_already_exists"
 	CodeAccountSuspended   Code = "account_suspended"
 	CodeTermsNotAccepted   Code = "terms_not_accepted"
+	CodeInvalidName        Code = "invalid_name"
+	CodeInvalidEmail       Code = "invalid_email"
+	CodeInvalidPassword    Code = "invalid_password"
+	CodeInvalidCEP         Code = "invalid_cep"
+	CodeInvalidCity        Code = "invalid_city"
+	CodeInvalidState       Code = "invalid_state"
+	CodeCEPStateMismatch   Code = "cep_state_mismatch"
 	CodeInternal           Code = "internal_error"
 )
 

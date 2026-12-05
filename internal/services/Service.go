@@ -13,10 +13,7 @@ import (
 	"gorm.io/gorm"
 )
 
-var (
-	nonDigits    = regexp.MustCompile(`\D`)
-	statePattern = regexp.MustCompile(`^[A-Z]{2}$`)
-)
+var nonDigits = regexp.MustCompile(`\D`)
 
 // maxTermsVersionLength matches the users.terms_version column.
 const maxTermsVersionLength = 32
@@ -34,6 +31,25 @@ func (s *Service) CreateOne(req *models.SignupRequest) (*models.User, error) {
 		return nil, apperrors.BadRequest(apperrors.CodeInvalidRequest, nil)
 	}
 
+	name, ok := normalizeName(req.Name)
+	if !ok {
+		return nil, apperrors.BadRequest(apperrors.CodeInvalidName, nil)
+	}
+
+	email, ok := normalizeEmail(req.Email)
+	if !ok {
+		return nil, apperrors.BadRequest(apperrors.CodeInvalidEmail, nil)
+	}
+
+	if !validPassword(req.Password) {
+		return nil, apperrors.BadRequest(apperrors.CodeInvalidPassword, nil)
+	}
+
+	cep, city, state, err := normalizeLocation(req.CEP, req.City, req.State, false)
+	if err != nil {
+		return nil, err
+	}
+
 	hashedPassword, err := utils.HashPassword(req.Password)
 	if err != nil {
 		return nil, err
@@ -41,12 +57,12 @@ func (s *Service) CreateOne(req *models.SignupRequest) (*models.User, error) {
 
 	acceptedAt := time.Now()
 	one := &models.User{
-		Name:            req.Name,
-		Email:           req.Email,
+		Name:            name,
+		Email:           email,
 		Password:        hashedPassword,
-		CEP:             req.CEP,
-		City:            req.City,
-		State:           req.State,
+		CEP:             cep,
+		City:            city,
+		State:           state,
 		Role:            models.RoleUser,
 		TermsVersion:    &termsVersion,
 		TermsAcceptedAt: &acceptedAt,
@@ -61,7 +77,7 @@ func (s *Service) CreateOne(req *models.SignupRequest) (*models.User, error) {
 }
 
 func (s *Service) Login(one *models.LoginRequest) (string, error) {
-	dbUser, err := s.Repo.ReadOneByEmail(one.Email)
+	dbUser, err := s.Repo.ReadOneByEmail(strings.ToLower(strings.TrimSpace(one.Email)))
 	if err != nil {
 		return "", apperrors.Unauthorized(
 			apperrors.CodeInvalidCredentials,
@@ -110,19 +126,17 @@ func (s *Service) UpdateProfile(id string, req *models.UpdateProfileRequest) (*m
 		return nil, err
 	}
 
-	one := &models.User{
-		ID:    id,
-		Name:  strings.TrimSpace(req.Name),
-		CEP:   nonDigits.ReplaceAllString(req.CEP, ""),
-		City:  strings.TrimSpace(req.City),
-		State: strings.ToUpper(strings.TrimSpace(req.State)),
+	name, ok := normalizeName(req.Name)
+	if !ok {
+		return nil, apperrors.BadRequest(apperrors.CodeInvalidName, nil)
 	}
 
-	if one.Name == "" ||
-		(one.CEP != "" && len(one.CEP) != 8) ||
-		(one.State != "" && !statePattern.MatchString(one.State)) {
-		return nil, apperrors.BadRequest(apperrors.CodeInvalidRequest, nil)
+	cep, city, state, err := normalizeLocation(req.CEP, req.City, req.State, true)
+	if err != nil {
+		return nil, err
 	}
+
+	one := &models.User{ID: id, Name: name, CEP: cep, City: city, State: state}
 
 	updatedOne, err := s.Repo.UpdateProfile(one)
 	if err != nil {

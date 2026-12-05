@@ -35,7 +35,7 @@ func signupRequest(termsVersion string) *models.SignupRequest {
 	return &models.SignupRequest{
 		Name:         "Ana",
 		Email:        "ana@example.com",
-		Password:     "secret",
+		Password:     "segredo123",
 		CEP:          "28610000",
 		City:         "Nova Friburgo",
 		State:        "RJ",
