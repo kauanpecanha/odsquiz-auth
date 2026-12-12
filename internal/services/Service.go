@@ -2,6 +2,7 @@ package services
 
 import (
 	"errors"
+	"log"
 	"regexp"
 	"strings"
 	"time"
@@ -96,12 +97,28 @@ func (s *Service) Login(one *models.LoginRequest) (string, error) {
 		return "", apperrors.Forbidden(apperrors.CodeAccountSuspended, nil)
 	}
 
+	// A hash made with another cost is replaced while the password is at hand; a failure keeps the old one.
+	if utils.NeedsRehash(dbUser.Password) {
+		if err := s.rehash(dbUser.ID, one.Password); err != nil {
+			log.Printf("rehash password: %v", err)
+		}
+	}
+
 	token, err := utils.CreateToken(dbUser.ID, dbUser.Email)
 	if err != nil {
 		return "", err
 	}
 
 	return token, nil
+}
+
+func (s *Service) rehash(id, password string) error {
+	hash, err := utils.HashPassword(password)
+	if err != nil {
+		return err
+	}
+
+	return s.Repo.UpdatePassword(id, hash)
 }
 
 // GetActiveOneByID returns the user, rejecting suspended accounts.
