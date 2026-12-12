@@ -92,6 +92,10 @@ IBGE localities API. User responses include `role` (`user` or `admin`). A suspen
 routes. Roles and suspensions are read from the database on each request; the
 JWT does not carry them.
 
+Passwords are stored as bcrypt hashes of cost 12 (`utils.PasswordCost`), about
+0.35 s per hash on the service's single vCPU. Login replaces a hash made with
+another cost, so a cost change reaches existing accounts as they sign in.
+
 ## Configuration convention
 
 Use `DB_SSLMODE` in all new configuration. The application temporarily accepts

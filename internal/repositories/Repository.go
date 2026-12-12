@@ -13,6 +13,7 @@ type Repository interface {
 	ReadOneByID(id string) (*models.User, error)
 	ReadOneByEmail(email string) (*models.User, error)
 	UpdateProfile(one *models.User) (*models.User, error)
+	UpdatePassword(id, hash string) error
 }
 
 type repository struct {
@@ -77,4 +78,9 @@ func (r *repository) UpdateProfile(one *models.User) (*models.User, error) {
 	}
 
 	return r.ReadOneByID(one.ID)
+}
+
+// UpdatePassword replaces the stored hash without touching updated_at, which tracks profile changes.
+func (r *repository) UpdatePassword(id, hash string) error {
+	return r.DB.Model(&models.User{}).Where("id = ?", id).UpdateColumn("password", hash).Error
 }
